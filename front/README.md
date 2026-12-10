@@ -12,7 +12,7 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-La API corre en `http://localhost:3000` (ver `../back`). Configura su URL en `front/.env`:
+Cuando exista la API (próximas entregas) correrá en `http://localhost:3000`. Configura su URL en `front/.env`:
 
 ```
 VITE_API_URL=http://localhost:3000

@@ -25,12 +25,3 @@ Request: `{ "customerName": "Juan Pérez", "customerPhone": "56912345678", "note
 Response 201: `{ "orderId": "uuid", "code": "ORD-1001", "totalCents": 180000, "whatsappUrl": "https://wa.me/..." }`
 
 Las operaciones de stock (crear, confirmar y cancelar pedido, y los movimientos) van en transacción con `SELECT ... FOR UPDATE`, según la especificación del compañero.
-
-## Notas de implementación (back/)
-
-- `GET /bff/catalog` acepta filtros opcionales: `?category=Bebidas&search=agua`.
-- `POST /bff/orders/quote` responde `{ items: [{ productId, name, quantity, unitPriceCents, subtotalCents }], totalCents }` y devuelve 409 si no hay stock.
-- `POST /bff/inventory/movements` recibe `{ productId, type: "IN" | "ADJUST", quantity, reason }`. En `ADJUST` la cantidad puede ser negativa (merma); el físico nunca puede quedar bajo lo reservado (409).
-- `PATCH /bff/orders/:id/confirm|cancel` solo funcionan sobre pedidos `PENDING` (si no, 409).
-- Los errores siempre vienen como `{ "error": "mensaje" }`.
-- El número de WhatsApp que recibe los pedidos se configura en `WHATSAPP_PHONE` (`back/.env`).
