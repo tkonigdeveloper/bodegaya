@@ -1,0 +1,5 @@
+# Normaliza saltos de línea (evita diffs gigantes entre Windows y Mac/Linux)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
