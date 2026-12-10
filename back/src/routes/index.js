@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../middlewares/auth.js';
 import * as auth from '../controllers/auth.controller.js';
+import * as categories from '../controllers/categories.controller.js';
 import * as catalog from '../controllers/catalog.controller.js';
 import * as orders from '../controllers/orders.controller.js';
 import * as profile from '../controllers/profile.controller.js';
@@ -13,6 +14,7 @@ const router = Router();
 // ---- Públicas ----
 router.post('/auth/register', auth.register);
 router.post('/auth/login', auth.login);
+router.get('/categories', categories.listCategories);
 router.get('/catalog', catalog.listCatalog);
 router.get('/catalog/:id', catalog.getProduct);
 router.post('/orders/quote', orders.quote);

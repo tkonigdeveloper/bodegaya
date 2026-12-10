@@ -71,7 +71,7 @@ Ver [`front/README.md`](front/README.md).
 
 ## API
 
-Los 13 endpoints están documentados en [`docs/contrato-api.md`](docs/contrato-api.md). Precios en centavos; disponible = stock físico − reservado. Las operaciones de stock (crear, confirmar y cancelar pedidos, y movimientos) se ejecutan en transacción con `SELECT ... FOR UPDATE`.
+Los 14 endpoints están documentados en [`docs/contrato-api.md`](docs/contrato-api.md). Precios en centavos; disponible = stock físico − reservado. Las operaciones de stock (crear, confirmar y cancelar pedidos, y movimientos) se ejecutan en transacción con `SELECT ... FOR UPDATE`.
 
 ## Flujo de trabajo
 

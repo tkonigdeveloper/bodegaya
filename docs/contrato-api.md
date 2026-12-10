@@ -6,6 +6,7 @@ Base: `http://localhost:3000`, JSON. Rutas privadas con `Authorization: Bearer <
 |---|---|---|---|
 | POST | /bff/auth/register | Pública | Registrar vendedor |
 | POST | /bff/auth/login | Pública | Login, devuelve `{ token, user }` |
+| GET | /bff/categories | Pública | Categorías `[{ id, name }]` ordenadas por nombre |
 | GET | /bff/catalog | Pública | Productos activos con `availableStock`, `isLowStock` |
 | GET | /bff/catalog/:id | Pública | Detalle de producto |
 | POST | /bff/orders/quote | Pública | Total del carrito sin reservar |
