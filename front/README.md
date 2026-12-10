@@ -22,14 +22,14 @@ npm run dev          # http://localhost:5173
 
 ### Modo demo y modo real
 
-El front puede funcionar **sin backend**, con datos simulados que respetan el contrato de la API (`docs/contrato-api.md`):
+Para esta entrega el front funciona **sin backend**, con datos simulados que respetan el contrato de la API (`docs/contrato-api.md`). Cuando exista la API (próximas entregas) basta con cambiar una variable:
 
 | `.env` | Comportamiento |
 |---|---|
 | `VITE_USE_MOCK=true` | Datos simulados en el navegador (se guardan en `localStorage`). |
-| `VITE_USE_MOCK=false` | Consume el backend real en `VITE_API_URL` (por defecto `http://localhost:3000`). |
+| `VITE_USE_MOCK=false` | Consume la API real en `VITE_API_URL` (por defecto `http://localhost:3000`). |
 
-Usuario de prueba en ambos modos: `admin@bodegaya.cl` / `Admin123!`
+Usuario de prueba: `admin@bodegaya.cl` / `Admin123!`
 
 Para volver a los datos iniciales del modo demo, borra la clave `bodegaya_mock_db` del `localStorage` (DevTools → Application).
 
@@ -99,4 +99,4 @@ Definida en `src/index.css` con `@theme` de Tailwind, se usa como `bg-brand-800`
 | 3. Componentes reutilizables con props y renderizado dinámico | `ProductCard` se usa en Home, Catálogo, Detalle y como vista previa en Nueva publicación; `Button`, `Field`, `Alert`, `Badge`, `StatCard`, `OrderCard`; listas renderizadas con `.map()` y estados de carga, vacío y error |
 | 4. Hooks | `useState`, `useEffect`, `useMemo`, `useCallback`, `useContext` y hooks propios `useFetch`, `useAuth`, `useCart` |
 | 5. Context API para estado global | `AuthContext` (sesión) y `CartContext` (pedido y total) |
-| Preparado para consumir el contrato | `services/bff.js` implementa los 13 endpoints `/bff/*`; probado contra el backend de `back/` con `VITE_USE_MOCK=false` |
+| Preparado para consumir el contrato | `services/bff.js` implementa los 13 endpoints `/bff/*` del contrato; mientras no exista la API responde `services/mock/` con la misma forma de datos |

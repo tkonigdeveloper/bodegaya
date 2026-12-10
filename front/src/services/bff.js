@@ -22,7 +22,7 @@ export const catalogService = {
   getById: (id) => (USE_MOCK ? mockServer.getProduct(id) : data(api.get(`/catalog/${id}`))),
 }
 
-// Mientras el backend no tenga GET /bff/categories, se derivan desde el catálogo
+// El contrato no tiene un endpoint de categorías: se obtienen desde el catálogo
 const categoriesFromCatalog = async () => {
   const products = await data(api.get('/catalog'))
   const map = new Map(products.filter((p) => p.categoryId).map((p) => [p.categoryId, p.category]))
@@ -31,7 +31,7 @@ const categoriesFromCatalog = async () => {
 
 export const categoryService = {
   getAll: () =>
-    USE_MOCK ? mockServer.getCategories() : data(api.get('/categories')).catch(categoriesFromCatalog),
+    USE_MOCK ? mockServer.getCategories() : categoriesFromCatalog(),
 }
 
 export const orderService = {
