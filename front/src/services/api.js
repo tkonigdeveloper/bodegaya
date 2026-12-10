@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { API_URL, STORAGE_KEYS } from '../config.js'
+import { storage } from '../utils/storage.js'
 
 // Cliente HTTP único para todo el proyecto
 const api = axios.create({
@@ -9,11 +10,8 @@ const api = axios.create({
 
 // Agrega el token de la sesión a cada request (rutas privadas)
 api.interceptors.request.use((config) => {
-  const raw = localStorage.getItem(STORAGE_KEYS.session)
-  if (raw) {
-    const { token } = JSON.parse(raw)
-    if (token) config.headers.Authorization = `Bearer ${token}`
-  }
+  const token = storage.get(STORAGE_KEYS.session)?.token
+  if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
 
@@ -27,10 +25,6 @@ api.interceptors.response.use(
       error.response?.data?.error ??
       error.response?.data?.message ??
       (status === 0 ? 'No se pudo conectar con el servidor' : 'Ocurrió un error inesperado')
-    // Token vencido o inválido: avisamos a AuthContext para cerrar la sesión
-    if (status === 401 && error.config?.headers?.Authorization) {
-      window.dispatchEvent(new Event('auth:expired'))
-    }
     return Promise.reject({ status, message })
   },
 )

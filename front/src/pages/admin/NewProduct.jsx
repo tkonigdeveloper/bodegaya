@@ -2,12 +2,12 @@ import { Info } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ProductCard from '../../components/product/ProductCard.jsx'
+import Alert from '../../components/ui/Alert.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
 import Field from '../../components/ui/Field.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
 import useFetch from '../../hooks/useFetch.js'
-import useToast from '../../hooks/useToast.js'
 import { categoryService, productService } from '../../services/bff.js'
 import { toCents } from '../../utils/format.js'
 
@@ -27,11 +27,11 @@ function validate(form) {
 
 export default function NewProduct() {
   const navigate = useNavigate()
-  const { notify } = useToast()
   const { data: categories } = useFetch(() => categoryService.getAll())
   const [form, setForm] = useState(initialForm)
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
+  const [serverError, setServerError] = useState('')
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
@@ -53,8 +53,9 @@ export default function NewProduct() {
     setErrors(found)
     if (Object.keys(found).length) return
     setSaving(true)
+    setServerError('')
     try {
-      const product = await productService.create({
+      await productService.create({
         name: form.name.trim(),
         sku: form.sku.toUpperCase(),
         categoryId: form.categoryId,
@@ -64,10 +65,9 @@ export default function NewProduct() {
         description: form.description.trim(),
         imageUrl: form.imageUrl.trim() || undefined,
       })
-      notify(`Publicaste "${product.name}"`)
       navigate('/perfil')
     } catch (err) {
-      notify(err.message, 'error')
+      setServerError(err.message)
     } finally {
       setSaving(false)
     }
@@ -98,6 +98,7 @@ export default function NewProduct() {
             </div>
             <Field as="textarea" label="Descripción" name="description" placeholder="Detalles del producto…" value={form.description} onChange={handleChange} />
             <Field label="URL de imagen (opcional)" name="imageUrl" placeholder="https://…" value={form.imageUrl} onChange={handleChange} error={errors.imageUrl} />
+            <Alert>{serverError}</Alert>
             <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
               <Button type="button" variant="secondary" onClick={() => navigate(-1)}>
                 Cancelar

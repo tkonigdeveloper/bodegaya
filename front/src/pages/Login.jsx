@@ -1,22 +1,20 @@
-import { Eye, EyeOff, Info } from 'lucide-react'
+import { Info } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import AuthCard from '../components/layout/AuthCard.jsx'
+import Alert from '../components/ui/Alert.jsx'
 import Button from '../components/ui/Button.jsx'
 import Field from '../components/ui/Field.jsx'
 import { USE_MOCK } from '../config.js'
 import useAuth from '../hooks/useAuth.js'
-import useToast from '../hooks/useToast.js'
 
 export default function Login() {
   const { login, isAuthenticated } = useAuth()
-  const { notify } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
   const redirectTo = location.state?.from ?? '/admin/pedidos'
 
   const [form, setForm] = useState({ email: '', password: '' })
-  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -30,8 +28,7 @@ export default function Login() {
     setLoading(true)
     setError('')
     try {
-      const user = await login(form)
-      notify(`Hola, ${user.name.split(' ')[0]}`)
+      await login(form)
       navigate(redirectTo, { replace: true })
     } catch (err) {
       setError(err.message)
@@ -63,26 +60,8 @@ export default function Login() {
       )}
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
         <Field label="Correo electrónico" name="email" type="email" autoComplete="email" placeholder="tu@correo.cl" value={form.email} onChange={handleChange} />
-        <div className="relative">
-          <Field
-            label="Contraseña"
-            name="password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="current-password"
-            placeholder="••••••••"
-            value={form.password}
-            onChange={handleChange}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((v) => !v)}
-            className="absolute right-3 top-[34px] text-slate-400 hover:text-slate-600"
-            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-          >
-            {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-          </button>
-        </div>
-        {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-200">{error}</p>}
+        <Field label="Contraseña" name="password" type="password" autoComplete="current-password" placeholder="••••••••" value={form.password} onChange={handleChange} />
+        <Alert>{error}</Alert>
         <Button type="submit" size="lg" className="w-full" loading={loading}>
           Ingresar
         </Button>

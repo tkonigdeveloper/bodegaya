@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import useCart from '../../hooks/useCart.js'
 import { orderService } from '../../services/bff.js'
 import { formatPrice } from '../../utils/format.js'
+import Alert from '../ui/Alert.jsx'
 import Button from '../ui/Button.jsx'
 import EmptyState from '../ui/EmptyState.jsx'
 import Field from '../ui/Field.jsx'
@@ -126,9 +127,7 @@ export default function CartDrawer() {
             </div>
 
             <footer className="space-y-3 border-t border-slate-200 bg-slate-50 px-5 py-4">
-              {(quoteError || submitError) && (
-                <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-200">{submitError || quoteError}</p>
-              )}
+              <Alert>{submitError || quoteError}</Alert>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-slate-600">Total</span>
                 <span className="text-xl font-semibold tabular-nums text-slate-900">

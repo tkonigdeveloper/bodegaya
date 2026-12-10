@@ -1,6 +1,7 @@
 import { ClipboardList, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import OrderCard from '../../components/orders/OrderCard.jsx'
+import Alert from '../../components/ui/Alert.jsx'
 import Button from '../../components/ui/Button.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
 import ErrorState from '../../components/ui/ErrorState.jsx'
@@ -8,7 +9,6 @@ import Loader from '../../components/ui/Loader.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
 import { ORDER_STATUS } from '../../config.js'
 import useFetch from '../../hooks/useFetch.js'
-import useToast from '../../hooks/useToast.js'
 import { orderService } from '../../services/bff.js'
 
 const tabs = Object.entries(ORDER_STATUS).map(([value, { tab }]) => ({ value, label: tab }))
@@ -16,18 +16,19 @@ const tabs = Object.entries(ORDER_STATUS).map(([value, { tab }]) => ({ value, la
 export default function Orders() {
   const [status, setStatus] = useState('PENDING')
   const [busyId, setBusyId] = useState(null)
-  const { notify } = useToast()
+  const [message, setMessage] = useState(null) // { tone, text }
   const { data: orders, loading, error, reload } = useFetch(() => orderService.getByStatus(status), [status])
 
   // Confirmar o cancelar y luego recargar la lista
   const runAction = async (order, action, successMessage) => {
     setBusyId(order.id)
+    setMessage(null)
     try {
       await action(order.id)
-      notify(successMessage)
+      setMessage({ tone: 'success', text: successMessage })
       reload()
     } catch (err) {
-      notify(err.message, 'error')
+      setMessage({ tone: 'error', text: err.message })
     } finally {
       setBusyId(null)
     }
@@ -35,10 +36,7 @@ export default function Orders() {
 
   const handleConfirm = (order) => runAction(order, orderService.confirm, `${order.code} confirmado: se descontó el stock`)
 
-  const handleCancel = (order) => {
-    if (!window.confirm(`¿Cancelar el pedido ${order.code}? El stock reservado volverá a estar disponible.`)) return
-    runAction(order, orderService.cancel, `${order.code} cancelado: stock liberado`)
-  }
+  const handleCancel = (order) => runAction(order, orderService.cancel, `${order.code} cancelado: stock liberado`)
 
   return (
     <>
@@ -66,6 +64,12 @@ export default function Orders() {
           </button>
         ))}
       </div>
+
+      {message && (
+        <div className="mb-6">
+          <Alert tone={message.tone}>{message.text}</Alert>
+        </div>
+      )}
 
       {loading ? (
         <Loader label="Cargando pedidos…" />

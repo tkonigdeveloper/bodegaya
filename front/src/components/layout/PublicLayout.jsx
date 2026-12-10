@@ -1,7 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import CartBar from '../cart/CartBar.jsx'
 import CartDrawer from '../cart/CartDrawer.jsx'
-import ScrollToTop from './ScrollToTop.jsx'
 import Footer from './Footer.jsx'
 import Navbar from './Navbar.jsx'
 
@@ -9,7 +8,6 @@ import Navbar from './Navbar.jsx'
 export default function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col">
-      <ScrollToTop />
       <Navbar />
       <main className="flex-1">
         <Outlet />

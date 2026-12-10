@@ -1,19 +1,13 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react'
 import { STORAGE_KEYS } from '../config.js'
-import useDebounce from '../hooks/useDebounce.js'
 import { orderService } from '../services/bff.js'
+import { storage } from '../utils/storage.js'
 
 // Estado global del pedido (carrito). El cliente no necesita cuenta.
 // El total oficial lo calcula el backend con POST /bff/orders/quote.
 export const CartContext = createContext(null)
 
-const readCart = () => {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.cart)) ?? []
-  } catch {
-    return []
-  }
-}
+const readCart = () => storage.get(STORAGE_KEYS.cart, [])
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(readCart)
@@ -22,26 +16,24 @@ export function CartProvider({ children }) {
 
   // Persistir el carrito en cada cambio
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(items))
+    storage.set(STORAGE_KEYS.cart, items)
   }, [items])
 
-  // Pedir el total al backend cuando el carrito deja de cambiar (300 ms)
-  const toPayload = (list) => list.map(({ productId, quantity }) => ({ productId, quantity }))
-  const itemsKey = JSON.stringify(toPayload(items))
-  const debouncedKey = useDebounce(itemsKey, 300)
+  // Cada vez que cambia el carrito, el backend calcula el total (POST /bff/orders/quote)
+  const itemsKey = JSON.stringify(items.map(({ productId, quantity }) => ({ productId, quantity })))
 
   useEffect(() => {
-    const payload = JSON.parse(debouncedKey)
+    const payload = JSON.parse(itemsKey)
     if (payload.length === 0) return
     let ignore = false
     orderService
       .quote(payload)
-      .then((quote) => !ignore && setQuoteResult({ key: debouncedKey, quote, error: null }))
-      .catch((err) => !ignore && setQuoteResult({ key: debouncedKey, quote: null, error: err.message }))
+      .then((quote) => !ignore && setQuoteResult({ key: itemsKey, quote, error: null }))
+      .catch((err) => !ignore && setQuoteResult({ key: itemsKey, quote: null, error: err.message }))
     return () => {
       ignore = true
     }
-  }, [debouncedKey])
+  }, [itemsKey])
 
   const isEmpty = items.length === 0
   const quoteIsCurrent = quoteResult.key === itemsKey

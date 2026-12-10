@@ -1,5 +1,6 @@
 import { Search, TriangleAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import Alert from '../../components/ui/Alert.jsx'
 import Badge from '../../components/ui/Badge.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
@@ -8,7 +9,6 @@ import Field from '../../components/ui/Field.jsx'
 import Loader from '../../components/ui/Loader.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
 import useFetch from '../../hooks/useFetch.js'
-import useToast from '../../hooks/useToast.js'
 import { inventoryService } from '../../services/bff.js'
 
 const emptyMovement = { type: 'IN', productId: '', quantity: '', reason: '' }
@@ -20,11 +20,11 @@ function AlertCell({ item }) {
 }
 
 export default function Inventory() {
-  const { notify } = useToast()
   const { data: inventory, loading, error, reload, setData } = useFetch(() => inventoryService.getAll())
   const [search, setSearch] = useState('')
   const [movement, setMovement] = useState(emptyMovement)
   const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState(null) // { tone, text }
 
   const rows = useMemo(() => {
     const term = search.toLowerCase()
@@ -39,18 +39,19 @@ export default function Inventory() {
     e.preventDefault()
     const quantity = Number(movement.quantity)
     if (!movement.productId || !Number.isInteger(quantity) || quantity === 0 || !movement.reason.trim()) {
-      notify('Completa producto, cantidad (entera, distinta de 0) y motivo', 'error')
+      setMessage({ tone: 'error', text: 'Completa producto, cantidad (entera, distinta de 0) y motivo' })
       return
     }
     setSaving(true)
+    setMessage(null)
     try {
       const updated = await inventoryService.createMovement({ ...movement, quantity, reason: movement.reason.trim() })
       // Actualizamos solo la fila modificada, sin volver a pedir toda la tabla
       setData((current) => current.map((i) => (i.id === updated.id ? updated : i)))
-      notify(`Movimiento registrado: ${updated.name} ahora tiene ${updated.physicalStock} en bodega`)
+      setMessage({ tone: 'success', text: `Listo: ${updated.name} ahora tiene ${updated.physicalStock} en bodega` })
       setMovement(emptyMovement)
     } catch (err) {
-      notify(err.message, 'error')
+      setMessage({ tone: 'error', text: err.message })
     } finally {
       setSaving(false)
     }
@@ -154,6 +155,7 @@ export default function Inventory() {
               hint={movement.type === 'ADJUST' ? 'Usa negativo para mermas (ej: -2)' : 'Unidades que ingresan a bodega'}
             />
             <Field label="Motivo" name="reason" placeholder={movement.type === 'IN' ? 'Compra mayorista' : 'Producto dañado'} value={movement.reason} onChange={handleChange} />
+            <Alert tone={message?.tone}>{message?.text}</Alert>
             <Button type="submit" className="w-full" loading={saving}>
               Registrar
             </Button>

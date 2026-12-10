@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import AuthCard from '../components/layout/AuthCard.jsx'
+import Alert from '../components/ui/Alert.jsx'
 import Button from '../components/ui/Button.jsx'
 import Field from '../components/ui/Field.jsx'
 import useAuth from '../hooks/useAuth.js'
-import useToast from '../hooks/useToast.js'
 
 const initialForm = { name: '', email: '', phone: '', password: '', confirm: '' }
 
@@ -21,7 +21,6 @@ function validate(form) {
 
 export default function Register() {
   const { register, isAuthenticated } = useAuth()
-  const { notify } = useToast()
   const navigate = useNavigate()
   const [form, setForm] = useState(initialForm)
   const [errors, setErrors] = useState({})
@@ -46,7 +45,6 @@ export default function Register() {
         phone: form.phone.replace(/\D/g, '') || undefined,
         password: form.password,
       })
-      notify('Cuenta creada. ¡Bienvenido a BodegaYa!')
       navigate('/perfil', { replace: true })
     } catch (err) {
       setServerError(err.message)
@@ -76,7 +74,7 @@ export default function Register() {
           <Field label="Contraseña" name="password" type="password" value={form.password} onChange={handleChange} error={errors.password} />
           <Field label="Repetir contraseña" name="confirm" type="password" value={form.confirm} onChange={handleChange} error={errors.confirm} />
         </div>
-        {serverError && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-200">{serverError}</p>}
+        <Alert>{serverError}</Alert>
         <Button type="submit" size="lg" className="w-full" loading={loading}>
           Crear cuenta
         </Button>

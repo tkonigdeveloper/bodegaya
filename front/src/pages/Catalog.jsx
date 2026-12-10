@@ -2,10 +2,10 @@ import { Search, SearchX } from 'lucide-react'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ProductGrid from '../components/product/ProductGrid.jsx'
-import ProductGridSkeleton from '../components/product/ProductGridSkeleton.jsx'
 import Button from '../components/ui/Button.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
 import ErrorState from '../components/ui/ErrorState.jsx'
+import Loader from '../components/ui/Loader.jsx'
 import useFetch from '../hooks/useFetch.js'
 import { catalogService } from '../services/bff.js'
 
@@ -75,7 +75,7 @@ export default function Catalog() {
       </div>
 
       {loading ? (
-        <ProductGridSkeleton />
+        <Loader label="Cargando productos…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : filtered.length === 0 ? (

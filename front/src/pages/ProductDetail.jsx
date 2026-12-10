@@ -10,7 +10,6 @@ import Loader from '../components/ui/Loader.jsx'
 import QuantitySelector from '../components/ui/QuantitySelector.jsx'
 import useCart from '../hooks/useCart.js'
 import useFetch from '../hooks/useFetch.js'
-import useToast from '../hooks/useToast.js'
 import { catalogService } from '../services/bff.js'
 import { formatPrice } from '../utils/format.js'
 
@@ -22,7 +21,6 @@ export default function ProductDetailPage() {
 
 function ProductDetail({ id }) {
   const { getQuantity, setQuantity, open } = useCart()
-  const { notify } = useToast()
   const [qty, setQty] = useState(1)
 
   const { data: product, loading, error } = useFetch(() => catalogService.getById(id), [id])
@@ -47,7 +45,6 @@ function ProductDetail({ id }) {
 
   const handleAdd = () => {
     setQuantity(product, inCart + qty)
-    notify(`Agregaste ${qty} × ${product.name}`)
     setQty(1)
   }
 

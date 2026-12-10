@@ -1,8 +1,8 @@
 import { ArrowRight, MessageCircle, PackageCheck, ShieldCheck, ShoppingBasket } from 'lucide-react'
 import ProductGrid from '../components/product/ProductGrid.jsx'
-import ProductGridSkeleton from '../components/product/ProductGridSkeleton.jsx'
 import Button from '../components/ui/Button.jsx'
 import ErrorState from '../components/ui/ErrorState.jsx'
+import Loader from '../components/ui/Loader.jsx'
 import useAuth from '../hooks/useAuth.js'
 import useFetch from '../hooks/useFetch.js'
 import { catalogService } from '../services/bff.js'
@@ -39,14 +39,9 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-brand-900">
-        <div
-          className="absolute inset-0 opacity-[0.07]"
-          style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '24px 24px' }}
-          aria-hidden
-        />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-28">
-          <div>
+      <section className="bg-brand-900">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+          <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-brand-100 ring-1 ring-white/15">
               <PackageCheck className="size-3.5 text-accent-400" /> Stock real, sin sobreventa
             </span>
@@ -67,27 +62,6 @@ export default function Home() {
               >
                 Soy vendedor
               </Button>
-            </div>
-          </div>
-
-          {/* Tarjeta ilustrativa del flujo */}
-          <div className="hidden lg:block">
-            <div className="ml-auto max-w-md rotate-1 rounded-2xl bg-white p-6 shadow-2xl">
-              <div className="flex items-center justify-between">
-                <p className="font-mono text-sm font-semibold text-brand-800">ORD-1001</p>
-                <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">Pendiente</span>
-              </div>
-              <p className="mt-3 font-medium text-slate-900">Juan Pérez</p>
-              <ul className="mt-4 space-y-2 border-t border-dashed border-slate-200 pt-4 text-sm text-slate-600">
-                <li className="flex justify-between"><span>2 × Agua mineral 1,5 L</span><span>$1.800</span></li>
-                <li className="flex justify-between"><span>1 × Café grano 250 g</span><span>$6.990</span></li>
-              </ul>
-              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4">
-                <span className="text-lg font-semibold text-slate-900">$8.790</span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white">
-                  <MessageCircle className="size-3.5" /> WhatsApp
-                </span>
-              </div>
             </div>
           </div>
         </div>
@@ -111,7 +85,7 @@ export default function Home() {
             Ver todo <ArrowRight className="size-4" />
           </Button>
         </div>
-        {loading ? <ProductGridSkeleton count={4} /> : error ? <ErrorState error={error} onRetry={reload} /> : <ProductGrid products={featured} />}
+        {loading ? <Loader /> : error ? <ErrorState error={error} onRetry={reload} /> : <ProductGrid products={featured} />}
       </section>
     </>
   )

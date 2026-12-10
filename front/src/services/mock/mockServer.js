@@ -3,6 +3,7 @@
 // páginas no cambian cuando se conecte el backend real (VITE_USE_MOCK=false).
 // Los datos se guardan en localStorage para que el flujo completo se pueda probar.
 import { STORAGE_KEYS } from '../../config.js'
+import { storage } from '../../utils/storage.js'
 import { SEED_CATEGORIES, SEED_ORDERS, SEED_PRODUCTS, SEED_USERS, STORE_WHATSAPP } from './data.js'
 
 const delay = (ms = 350) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -12,15 +13,15 @@ const fail = (status, message) => {
 }
 
 function loadDb() {
-  const raw = localStorage.getItem(STORAGE_KEYS.mockDb)
-  if (raw) return JSON.parse(raw)
+  const saved = storage.get(STORAGE_KEYS.mockDb)
+  if (saved) return saved
   const db = { users: SEED_USERS, products: SEED_PRODUCTS, orders: SEED_ORDERS, movements: [] }
   saveDb(db)
   return db
 }
 
 function saveDb(db) {
-  localStorage.setItem(STORAGE_KEYS.mockDb, JSON.stringify(db))
+  storage.set(STORAGE_KEYS.mockDb, db)
 }
 
 const uid = (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`

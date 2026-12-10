@@ -2,12 +2,13 @@
 // Las páginas solo llaman a estas funciones, nunca a axios directamente.
 // Con USE_MOCK=true responden los datos simulados; con false, el backend real.
 import { STORAGE_KEYS, USE_MOCK } from '../config.js'
+import { storage } from '../utils/storage.js'
 import api from './api.js'
 import { mockServer } from './mock/mockServer.js'
 
 const data = (promise) => promise.then((res) => res.data)
 
-const getToken = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.session) ?? '{}').token
+const getToken = () => storage.get(STORAGE_KEYS.session)?.token
 
 export const authService = {
   login: (credentials) =>

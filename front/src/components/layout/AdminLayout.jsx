@@ -2,7 +2,6 @@ import { Menu } from 'lucide-react'
 import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import Logo from '../ui/Logo.jsx'
-import ScrollToTop from './ScrollToTop.jsx'
 import Sidebar from './Sidebar.jsx'
 
 // Estructura de las vistas privadas: menú lateral fijo + contenido
@@ -11,7 +10,6 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <ScrollToTop />
       {/* Escritorio */}
       <aside className="fixed inset-y-0 left-0 hidden w-64 lg:block">
         <Sidebar />
